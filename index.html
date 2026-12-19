@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HEYTML-BOY - Birthday Surprise</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Press Start 2P & Courier Prime -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Press+Start+2P&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            pixel: ['"Press Start 2P"', "monospace"],
+            mono: ['"Courier Prime"', "monospace"],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background: #0b0b12;
+      color: #7ee787;
+      font-family: "Courier Prime", monospace;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    /* Mobile portrait frame (iPhone Pro Max tall viewport) */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      height: 100dvh;
+      max-height: 956px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      background: #000;
+      transition: background 0.35s ease;
+    }
+
+    @media (min-width: 460px) {
+      .app-shell {
+        width: 440px;
+        height: 956px;
+        border-radius: 44px;
+        box-shadow: 0 28px 70px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.1);
+      }
+    }
+
+    /* Tema background per layar */
+    .app-shell.bg-boot {
+      background: #000000;
+    }
+    .app-shell.bg-console {
+      background: radial-gradient(circle at 20% 20%, #3b0764 0%, #1e1b4b 45%, #09090b 100%);
+    }
+    .app-shell.bg-purple {
+      background: linear-gradient(180deg, #6d5dfc 0%, #5b46e5 100%);
+    }
+
+    /* Layar aktif */
+    .screen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      padding: 16px;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      animation: screenFade 0.25s ease-out;
+    }
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes screenFade {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Efek CRT / Dot-Matrix Hijau */
+    .crt-screen {
+      position: relative;
+      background-color: #051a05;
+      background-image:
+        radial-gradient(rgba(74, 222, 128, 0.14) 1px, transparent 1px),
+        linear-gradient(rgba(0, 0, 0, 0.22) 50%, transparent 50%);
+      background-size: 4px 4px, 100% 4px;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.85);
+      overflow: hidden;
+    }
+
+    .glow-green {
+      color: #7ee787;
+      text-shadow: 0 0 8px rgba(74, 222, 128, 0.65);
+    }
+
+    .glow-yellow {
+      color: #facc15;
+      text-shadow: 0 0 6px rgba(250, 204, 21, 0.55);
+    }
+
+    .glow-pink {
+      color: #f472b6;
+      text-shadow: 0 0 8px rgba(244, 114, 182, 0.65);
+    }
+
+    /* Tombol chunky 3D pixel */
+    .pixel-btn {
+      font-family: "Press Start 2P", monospace;
+      border-radius: 10px;
+      box-shadow: 0 4px 0 #111827, 0 6px 12px rgba(0, 0, 0, 0.35);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+      cursor: pointer;
+    }
+    .pixel-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #111827;
+    }
+    .pixel-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    /* Kursor berkedip di Boot Screen */
+    .blink-cursor {
+      animation: blink 0.9s steps(2, start) infinite;
+    }
+    @keyframes blink {
+      to {
+        visibility: hidden;
+      }
+    }
+
+    /* Scrollbar retro tipis */
+    .retro-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .retro-scroll::-webkit-scrollbar-track {
+      background: #0a260a;
+      border-radius: 4px;
+    }
+    .retro-scroll::-webkit-scrollbar-thumb {
+      background: #4ade80;
+      border-radius: 4px;
+    }
+
+    /* Animasi cetak Polaroid dari slot Photobox */
+    @keyframes printSlide {
+      0% {
+        opacity: 0;
+        transform: translateY(-28px) scale(0.95);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .polaroid-print {
+      animation: printSlide 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Animasi putaran kaset di Music Player */
+    @keyframes spinReel {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    .reel-spin {
+      animation: spinReel 2.2s linear infinite;
+    }
+    .reel-paused {
+      animation: spinReel 2.2s linear infinite;
+      animation-play-state: paused;
+    }
+
+    /* Game Boy D-Pad */
+    .dpad-btn {
+      background: #1f2937;
+      color: #9ca3af;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.1s ease, transform 0.08s ease;
+      box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.45);
+    }
+    .dpad-btn:active {
+      background: #111827;
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell" class="app-shell bg-boot">
+    <!-- ==================== SCREEN 1: LOADING / BOOT SCREEN ==================== -->
+    <section id="screen-boot" class="screen active" aria-label="Loading Screen">
+      <div
+        id="boot-box"
+        class="w-full max-w-[340px] rounded-2xl border-2 border-[#4ade80] bg-black px-5 py-7 text-center shadow-[0_0_28px_rgba(74,222,128,0.22)] cursor-pointer"
+        title="Tap to skip"
+      >
+        <h1 class="font-pixel text-xl tracking-wider glow-green mb-6">
+          BIRTHDAY BOY
+        </h1>
+
+        <p class="font-mono text-[12px] tracking-wide text-[#4ade80] text-left mb-4">
+          &gt; PREPARING BIRTHDAY SURPRISE...<span class="blink-cursor">_</span>
+        </p>
+
+        <!-- Progress Bar -->
+        <div class="relative w-full h-6 rounded-full bg-[#111827] border border-[#22c55e]/60 overflow-hidden mb-5">
+          <div
+            id="boot-progress-fill"
+            class="h-full bg-[#4ade80] transition-all duration-150"
+            style="width: 0%"
+          ></div>
+          <span
+            id="boot-progress-text"
+            class="absolute inset-0 flex items-center justify-center font-mono text-[11px] font-bold text-[#051a05]"
+          >
+            0%
+          </span>
+        </div>
+
+        <p class="font-pixel text-xs glow-yellow tracking-widest mb-3">
+          SMILE!
+        </p>
+        <p class="font-mono text-[10px] text-[#4ade80]/60">
+          (Tap screen to skip)
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2: MAIN CONSOLE (GAME BOY) ==================== -->
+    <section id="screen-console" class="screen" aria-label="Handheld Console">
+      <div class="w-full max-w-[360px] rounded-[28px] bg-[#d1d5db] p-4 shadow-[0_20px_50px_rgba(0,0,0,0.65),inset_0_-6px_0_#9ca3af,inset_0_3px_0_#f3f4f6] border border-[#e5e7eb]">
+        <!-- Top bar -->
+        <div class="flex items-center justify-between px-1 mb-2.5">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#ef4444] shadow-[0_0_8px_#ef4444]"></span>
+            <span class="font-sans text-[10px] font-bold tracking-wider text-[#374151]">POWER</span>
+          </div>
+          <span class="font-sans text-[11px] font-extrabold italic tracking-tight text-[#374151]">
+            RETRO-PAD
+          </span>
+        </div>
+
+        <!-- Dark Bezel + LCD Green Screen -->
+        <div class="rounded-2xl bg-[#1f2937] p-3 mb-5 shadow-inner">
+          <div class="crt-screen rounded-xl border-2 border-[#0f2e0f] px-3 py-7 text-center">
+            <h2 class="font-pixel text-[15px] leading-relaxed glow-green mb-3">
+              Happy<br />Birthday!
+            </h2>
+            <p class="font-pixel text-[8px] leading-relaxed glow-yellow blink-cursor">
+              Press Start Button
+            </p>
+          </div>
+          <div class="flex items-center justify-between mt-2 px-1">
+            <span class="font-sans text-[7px] font-semibold tracking-wider text-[#9ca3af]">
+              DOT MATRIX WITH STEREO SOUND
+            </span>
+            <div class="flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-[#ef4444]"></span>
+              <span class="font-sans text-[7px] font-semibold tracking-wider text-[#9ca3af]">
+                BATTERY
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2x2 Grid Chunky Pixel Buttons -->
+        <div class="grid grid-cols-2 gap-3 mb-6">
+          <button
+            type="button"
+            onclick="navigateTo('message')"
+            class="pixel-btn bg-[#4f86f7] text-white text-[10px] py-3.5 px-2"
+          >
+            MESSAGE
+          </button>
+          <button
+            type="button"
+            onclick="navigateTo('gallery')"
+            class="pixel-btn bg-[#d9534f] text-white text-[10px] py-3.5 px-2"
+          >
+            GALLERY
+          </button>
+          <button
+            type="button"
+            onclick="navigateTo('music')"
+            class="pixel-btn bg-[#a855f7] text-white text-[10px] py-3.5 px-2"
+          >
+            CANDLE
+          </button>
+          <button
+            type="button"
+            onclick="navigateTo('tetris')"
+            class="pixel-btn bg-[#5cb85c] text-white text-[10px] py-3.5 px-2"
+          >
+            TETRIS
+          </button>
+        </div>
+
+        <!-- Controls: D-Pad + A/B -->
+        <div class="flex items-center justify-between px-3 mb-6">
+          <!-- D-Pad -->
+          <div class="relative w-[96px] h-[96px]">
+            <button type="button" onclick="playClick()" class="dpad-btn absolute top-0 left-[32px] w-[32px] h-[32px] rounded-t-md" aria-label="Up">▲</button>
+            <button type="button" onclick="playClick()" class="dpad-btn absolute bottom-0 left-[32px] w-[32px] h-[32px] rounded-b-md" aria-label="Down">▼</button>
+            <button type="button" onclick="playClick()" class="dpad-btn absolute left-0 top-[32px] w-[32px] h-[32px] rounded-l-md" aria-label="Left">◀</button>
+            <button type="button" onclick="playClick()" class="dpad-btn absolute right-0 top-[32px] w-[32px] h-[32px] rounded-r-md" aria-label="Right">▶</button>
+            <div class="absolute top-[32px] left-[32px] w-[32px] h-[32px] bg-[#1f2937] flex items-center justify-center">
+              <div class="w-4 h-4 rounded-full bg-[#374151]"></div>
+            </div>
+          </div>
+
+          <!-- B & A Buttons -->
+          <div class="flex items-center gap-3.5">
+            <button
+              type="button"
+              onclick="navigateTo('boot')"
+              class="w-12 h-12 rounded-full bg-[#b91c1c] text-white font-pixel text-[11px] shadow-[0_4px_0_#7f1d1d] active:translate-y-1 transition"
+              title="Back"
+            >
+              B
+            </button>
+            <button
+              type="button"
+              onclick="navigateTo('message')"
+              class="w-12 h-12 rounded-full bg-[#dc2626] text-white font-pixel text-[11px] shadow-[0_4px_0_#7f1d1d] active:translate-y-1 transition"
+              title="Start"
+            >
+              A
+            </button>
+          </div>
+        </div>
+
+        <!-- SELECT / START & Speaker Grille -->
+        <div class="flex items-end justify-between px-2 pb-1">
+          <div class="w-10"></div>
+          <div class="flex items-center gap-3">
+            <button
+              type="button"
+              onclick="playClick(); showToast('Retro Mode Active!')"
+              class="px-3 py-1 rounded-full bg-[#4b5563] text-[#e5e7eb] font-sans text-[8px] font-bold tracking-widest shadow-[0_2px_0_#1f2937] active:translate-y-0.5"
+            >
+              SELECT
+            </button>
+            <button
+              type="button"
+              onclick="navigateTo('message')"
+              class="px-3.5 py-1 rounded-full bg-[#4b5563] text-[#e5e7eb] font-sans text-[8px] font-bold tracking-widest shadow-[0_2px_0_#1f2937] active:translate-y-0.5"
+            >
+              START
+            </button>
+          </div>
+          <!-- Speaker Grille (6 Dots) -->
+          <div class="grid grid-cols-3 gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-[#6b7280] shadow-inner"></span>
+            <span class="w-2 h-2 rounded-full bg-[#6b7280] shadow-inner"></span>
+            <span class="w-2 h-2 rounded-full bg-[#6b7280] shadow-inner"></span>
+            <span class="w-2 h-2 rounded-full bg-[#6b7280] shadow-inner"></span>
+            <span class="w-2 h-2 rounded-full bg-[#6b7280] shadow-inner"></span>
+            <span class="w-2 h-2 rounded-full bg-[#6b7280] shadow-inner"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: MESSAGE SCREEN ==================== -->
+    <section id="screen-message" class="screen" aria-label="Birthday Message">
+      <div class="w-full max-w-[358px] rounded-2xl bg-[#111827] border-2 border-[#fde047] p-4 shadow-[0_20px_45px_rgba(0,0,0,0.45)] flex flex-col gap-3">
+        <!-- Scrollable Green CRT Screen -->
+        <div class="crt-screen rounded-xl border border-[#14532d] p-4 h-[520px] overflow-y-auto retro-scroll">
+          <h2 class="font-pixel text-[14px] leading-relaxed text-center glow-green mb-5">
+            Buon Compleano! Amore mio &lt;3
+          </h2>
+
+          <div class="font-mono text-[13px] leading-relaxed text-[#7ee787] space-y-4">
+            <p>
+              You're getting older! BUT that just proves you've made it through every single challenge this world has thrown at you so well. Even though I'm far away, I'm SO proud of you!!
+            </p>
+            <p>
+              I hope today becomes one of the very best days of your life, because I really love seeing that smile of yours.
+            </p>
+            <p>
+              Anyway, let's make a wish! I hope you're always surrounded by good people who love you—maybe not quite as much as I do and that goodness fills both your heart and your mind.
+            </p>
+            <p>
+              Oh, and I hope your stomach feels better soon so you can drink coffee again, and that you won't get grumpy while driving hiks.
+            </p>
+            <p>
+              Thank you for meeting me. I hope we get to meet again soon I promise I won't shake too much this time hehe.
+            </p>
+            <p>
+              May this new chapter be easier than before and keep bringing you endless happiness. We can do it!!!
+            </p>
+            <p class="pt-2 font-bold glow-pink">
+              I love you &lt;3
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onclick="navigateTo('gallery')"
+          class="pixel-btn w-full bg-[#5cb85c] text-white text-[11px] py-3.5"
+        >
+          NEXT
+        </button>
+        <button
+          type="button"
+          onclick="navigateTo('console')"
+          class="pixel-btn w-full bg-[#d9534f] text-white text-[11px] py-3.5"
+        >
+          BACK
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 4: GALLERY (HEYTML PHOTOBOX) ==================== -->
+    <section id="screen-gallery" class="screen" aria-label="HEYTML Photobox Gallery">
+      <div class="w-full max-w-[358px] rounded-2xl bg-[#111827] border-2 border-[#fde047] p-4 shadow-[0_20px_45px_rgba(0,0,0,0.45)] flex flex-col gap-3">
+        <div class="crt-screen rounded-xl border border-[#14532d] p-3.5 h-[530px] flex flex-col">
+          <h2 class="font-pixel text-lg text-center glow-green mb-3">
+            Gallery
+          </h2>
+
+          <!-- Header Bar Photobox -->
+          <div class="rounded-t-lg bg-[#374151] px-3 py-2 flex items-center justify-between border border-[#4b5563]">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#ef4444]"></span>
+            <span class="font-pixel text-[8px] glow-yellow tracking-wider">MEMORY PHOTOBOX</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#22c55e]"></span>
+          </div>
+
+          <!-- Printer Slot -->
+          <div class="bg-[#4b5563] px-4 py-2 border-x border-[#374151]">
+            <div class="h-2.5 w-full rounded-full bg-black shadow-inner"></div>
+          </div>
+
+          <!-- Display Area Photobox -->
+          <div
+            id="photobox-stage"
+            class="flex-1 bg-[#111827] border border-[#374151] rounded-b-lg p-3 overflow-y-auto retro-scroll flex flex-col items-center"
+          >
+            <!-- Initial Prompt -->
+            <div id="photobox-idle" class="my-auto text-center">
+              <p class="font-mono text-xs text-[#9ca3af] mb-3">
+                Photobox is ready to print
+              </p>
+              <button
+                id="btn-start-print"
+                type="button"
+                onclick="startPrintingPhotos()"
+                class="pixel-btn bg-[#d9534f] text-white text-[9px] px-4 py-3"
+              >
+                START PRINT
+              </button>
+            </div>
+
+            <!-- Printed Polaroids Container -->
+            <div id="photobox-grid" class="hidden w-full flex flex-col gap-3.5"></div>
+          </div>
+
+          <!-- Footer Status -->
+          <p id="photobox-status" class="font-mono text-[10px] text-center glow-yellow mt-2 min-h-[16px]">
+            Waiting for print command...
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onclick="navigateTo('music')"
+          class="pixel-btn w-full bg-[#5cb85c] text-white text-[11px] py-3.5"
+        >
+          NEXT
+        </button>
+        <button
+          type="button"
+          onclick="navigateTo('console')"
+          class="pixel-btn w-full bg-[#d9534f] text-white text-[11px] py-3.5"
+        >
+          BACK
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 5: BLOW CANDLE (RETRO) ==================== -->
+    <section id="screen-music" class="screen" aria-label="Blow the Candle">
+      <div class="w-full max-w-[358px] rounded-2xl bg-[#111827] border-2 border-[#fde047] p-4 shadow-[0_20px_45px_rgba(0,0,0,0.45)] flex flex-col gap-3">
+        <div class="crt-screen rounded-xl border border-[#14532d] p-4 h-[520px] flex flex-col items-center justify-between text-center">
+          <div>
+            <h2 class="font-pixel text-[14px] glow-green mb-2">Make a Wish!</h2>
+            <p id="candle-subtitle" class="font-mono text-[11px] glow-yellow">
+              Close your eyes, make a wish, and blow the candle!
+            </p>
+          </div>
+
+          <!-- Retro Pixel Cake & Candle -->
+          <div class="relative flex flex-col items-center justify-end h-56 w-full my-2 cursor-pointer" onclick="blowCandle()" title="Tap to blow out the candle">
+            <!-- Sparkles / Smoke (shown after blown) -->
+            <div id="candle-smoke" class="hidden absolute top-4 flex gap-3 font-pixel text-[10px] text-[#9ca3af] animate-bounce">
+              <span>*</span>
+              <span class="glow-yellow">✦</span>
+              <span>*</span>
+            </div>
+
+            <!-- Pixel Flame -->
+            <div id="candle-flame" class="relative mb-1 transition-all duration-300">
+              <div class="w-6 h-8 bg-[#f97316] rounded-t-full rounded-b-sm shadow-[0_0_20px_#facc15] animate-pulse mx-auto"></div>
+              <div class="w-3 h-4 bg-[#fef08a] rounded-t-full rounded-b-sm -mt-5 mx-auto"></div>
+            </div>
+
+            <!-- Candle Wick -->
+            <div class="w-1 h-2.5 bg-[#374151]"></div>
+
+            <!-- Candle Body -->
+            <div class="w-6 h-14 bg-[#facc15] border-2 border-[#ca8a04] relative overflow-hidden">
+              <div class="w-full h-2 bg-[#ef4444] mt-2 -skew-y-12"></div>
+              <div class="w-full h-2 bg-[#ef4444] mt-3 -skew-y-12"></div>
+              <div class="w-full h-2 bg-[#ef4444] mt-3 -skew-y-12"></div>
+            </div>
+
+            <!-- Cake Top Icing -->
+            <div class="w-40 h-7 bg-[#f472b6] border-2 border-[#be185d] rounded-t-md flex justify-around items-end">
+              <div class="w-4 h-3 bg-[#f472b6] rounded-b-full translate-y-2 border-b-2 border-[#be185d]"></div>
+              <div class="w-4 h-4 bg-[#f472b6] rounded-b-full translate-y-3 border-b-2 border-[#be185d]"></div>
+              <div class="w-4 h-3 bg-[#f472b6] rounded-b-full translate-y-2 border-b-2 border-[#be185d]"></div>
+              <div class="w-4 h-4 bg-[#f472b6] rounded-b-full translate-y-3 border-b-2 border-[#be185d]"></div>
+            </div>
+
+            <!-- Cake Body -->
+            <div class="w-40 h-16 bg-[#fef3c7] border-x-2 border-b-2 border-[#d97706] flex items-center justify-center">
+              <span class="font-pixel text-[8px] text-[#b45309]">HAPPY BDAY</span>
+            </div>
+
+            <!-- Plate -->
+            <div class="w-48 h-3 bg-[#9ca3af] rounded-b-lg border-2 border-[#4b5563]"></div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="w-full space-y-2">
+            <p id="candle-wish-msg" class="hidden font-pixel text-[9px] leading-relaxed glow-pink mb-2">
+              YAY! May all your wishes come true! &lt;3
+            </p>
+            <button
+              id="btn-blow-candle"
+              type="button"
+              onclick="blowCandle()"
+              class="pixel-btn w-full bg-[#facc15] text-[#111827] text-[10px] py-3"
+            >
+              BLOW CANDLE
+            </button>
+            <button
+              id="btn-relight-candle"
+              type="button"
+              onclick="relightCandle()"
+              class="hidden pixel-btn w-full bg-[#a855f7] text-white text-[10px] py-3"
+            >
+              RELIGHT CANDLE
+            </button>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onclick="navigateTo('tetris')"
+          class="pixel-btn w-full bg-[#5cb85c] text-white text-[11px] py-3.5"
+        >
+          NEXT
+        </button>
+        <button
+          type="button"
+          onclick="navigateTo('console')"
+          class="pixel-btn w-full bg-[#d9534f] text-white text-[11px] py-3.5"
+        >
+          BACK
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 6: TETRIS GAME + ROMANTIC POPUP ==================== -->
+    <section id="screen-tetris" class="screen" aria-label="Tetris Game">
+      <div class="relative w-full max-w-[360px] rounded-2xl bg-[#111827] border-2 border-[#fde047] p-4 shadow-[0_20px_45px_rgba(0,0,0,0.45)] flex flex-col gap-3">
+        <div class="crt-screen rounded-xl border border-[#14532d] p-3 flex flex-col items-center">
+          <h2 class="font-pixel text-lg glow-green mb-2">Tetris</h2>
+
+          <!-- Stats Row -->
+          <div class="w-full flex items-center justify-between font-pixel text-[8px] glow-yellow px-1 mb-2">
+            <span id="tetris-score">Score: 0</span>
+            <span id="tetris-level">Level: 1</span>
+            <span id="tetris-lines">Lines: 0</span>
+          </div>
+
+          <!-- Canvas 10x20 -->
+          <canvas
+            id="tetris-canvas"
+            width="200"
+            height="400"
+            class="border-2 border-[#374151] bg-[#0d1117] rounded-md mb-3"
+          ></canvas>
+
+          <!-- Responsive On-screen Controls -->
+          <div class="w-full flex flex-col items-center gap-1.5">
+            <button type="button" onclick="tetrisRotate()" class="pixel-btn w-16 bg-[#4f86f7] text-white text-[10px] py-2" aria-label="Rotate Up">▲</button>
+            <div class="w-full flex items-center justify-center gap-2">
+              <button type="button" onclick="tetrisMove(-1)" class="pixel-btn flex-1 bg-[#4f86f7] text-white text-[10px] py-2.5" aria-label="Move Left">◀</button>
+              <button type="button" onclick="tetrisDrop()" class="pixel-btn flex-1 bg-[#4f86f7] text-white text-[10px] py-2.5" aria-label="Move Down">▼</button>
+              <button type="button" onclick="tetrisMove(1)" class="pixel-btn flex-1 bg-[#4f86f7] text-white text-[10px] py-2.5" aria-label="Move Right">▶</button>
+            </div>
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="navigateTo('console')"
+          class="pixel-btn w-full bg-[#d9534f] text-white text-[11px] py-3.5"
+        >
+          BACK
+        </button>
+        <!-- Romantic Game-Over Modal Popup (No Bottom Button, Close X Only) -->
+        <div
+          id="tetris-modal"
+          class="hidden absolute inset-0 z-30 bg-black/80 rounded-2xl flex items-center justify-center p-4"
+        >
+          <div class="relative crt-screen w-full rounded-xl border-2 border-[#fde047] p-6 text-center shadow-[0_0_25px_rgba(250,204,21,0.35)]">
+            <button
+              type="button"
+              onclick="closeTetrisModal()"
+              class="absolute top-2.5 right-2.5 w-7 h-7 rounded-md bg-[#d9534f] text-white font-pixel text-[10px] flex items-center justify-center shadow-[0_2px_0_#7f1d1d] active:translate-y-0.5"
+              aria-label="Close"
+              title="Close"
+            >
+              ×
+            </button>
+            <h3 id="tetris-gameover-text" class="font-pixel text-base text-[#ef4444] mb-3">GAME OVER</h3>
+            <div id="tetris-secret-msg" class="hidden">
+              <h3 class="font-pixel text-sm glow-yellow mb-4">REMEMBER!</h3>
+              <p class="font-mono text-sm leading-relaxed text-[#7ee787] mb-3">
+                Even if you lose,<br />
+                you always win in my heart,<br />
+                HEHE]]
+              </p>
+              <p class="font-pixel text-xs glow-pink">I LOVE YOU &lt;3</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Toast Notification -->
+    <div
+      id="toast"
+      class="pointer-events-none opacity-0 transition-opacity duration-200 fixed bottom-6 z-50 bg-[#111827] border border-[#fde047] text-[#fde047] font-pixel text-[9px] px-4 py-2 rounded-lg shadow-lg"
+    ></div>
+  </div>
+
+  <script>
+    const screenIds = {
+      boot: "screen-boot",
+      console: "screen-console",
+      message: "screen-message",
+      gallery: "screen-gallery",
+      music: "screen-music",
+      tetris: "screen-tetris",
+    };
+
+    let currentScreen = "boot";
+    let bootTimer = null;
+    let bootPct = 0;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove("opacity-0");
+      el.classList.add("opacity-100");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove("opacity-100");
+        el.classList.add("opacity-0");
+      }, 2000);
+    }
+
+    // ==================== SCREEN 5: BLOW CANDLE (RETRO) ====================
+    let isCandleLit = true;
+    let bdaySongTimer = null;
+    let bgMusicInterval = null;
+    let bgMusicStep = 0;
+
+    function startBgMusic() {
+      if (isMuted || bgMusicInterval || currentScreen === "tetris") return;
+      try {
+        ensureAudioCtx();
+        if (!audioCtx) return;
+        const notes = [
+          261.63, 329.63, 392.0, 329.63,
+          293.66, 349.23, 440.0, 349.23,
+          261.63, 329.63, 392.0, 523.25,
+          440.0, 392.0, 329.63, 293.66,
+        ];
+        bgMusicInterval = setInterval(() => {
+          if (isMuted || currentScreen === "boot" || currentScreen === "tetris") return;
+          const freq = notes[bgMusicStep % notes.length];
+          bgMusicStep++;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.025, audioCtx.currentTime + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.34);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.36);
+        }, 420);
+      } catch (e) {}
+    }
+
+    function stopBgMusic() {
+      if (bgMusicInterval) {
+        clearInterval(bgMusicInterval);
+        bgMusicInterval = null;
+      }
+    }
+
+    function stopBirthdaySong() {
+      if (bdaySongTimer) {
+        clearTimeout(bdaySongTimer);
+        bdaySongTimer = null;
+      }
+    }
+
+    function playBirthdayMelody() {
+      if (isMuted) return;
+      try {
+        ensureAudioCtx();
+        if (!audioCtx) return;
+        stopBirthdaySong();
+
+        // Retro chiptune "Happy Birthday" melody: [freqHz, durationSec]
+        const melody = [
+          [261.63, 0.28], [261.63, 0.14], [293.66, 0.42], [261.63, 0.42], [349.23, 0.42], [329.63, 0.72],
+          [261.63, 0.28], [261.63, 0.14], [293.66, 0.42], [261.63, 0.42], [392.00, 0.42], [349.23, 0.72],
+          [261.63, 0.28], [261.63, 0.14], [523.25, 0.42], [440.00, 0.42], [349.23, 0.42], [329.63, 0.42], [293.66, 0.65],
+          [466.16, 0.28], [466.16, 0.14], [440.00, 0.42], [349.23, 0.42], [392.00, 0.42], [349.23, 0.85],
+        ];
+
+        let t = audioCtx.currentTime + 0.05;
+        melody.forEach(([freq, dur]) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.exponentialRampToValueAtTime(0.075, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + dur - 0.02);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + dur);
+          t += dur;
+        });
+      } catch (e) {}
+    }
+
+    function blowCandle() {
+      if (!isCandleLit) return;
+      isCandleLit = false;
+      stopBgMusic();
+      document.getElementById("candle-flame").classList.add("hidden");
+      document.getElementById("candle-smoke").classList.remove("hidden");
+      document.getElementById("candle-wish-msg").classList.remove("hidden");
+      document.getElementById("btn-blow-candle").classList.add("hidden");
+      document.getElementById("btn-relight-candle").classList.remove("hidden");
+      document.getElementById("candle-subtitle").textContent = "Woosh! Candle blown out! 🎶";
+      playBirthdayMelody();
+      showToast("Happy Birthday! 🎂");
+    }
+
+    function relightCandle() {
+      isCandleLit = true;
+      stopBirthdaySong();
+      startBgMusic();
+      playClick();
+      document.getElementById("candle-flame").classList.remove("hidden");
+      document.getElementById("candle-smoke").classList.add("hidden");
+      document.getElementById("candle-wish-msg").classList.add("hidden");
+      document.getElementById("btn-blow-candle").classList.remove("hidden");
+      document.getElementById("btn-relight-candle").classList.add("hidden");
+      document.getElementById("candle-subtitle").textContent = "Close your eyes, make a wish, and blow the candle!";
+    }
+
+    function navigateTo(target) {
+      if (target !== "boot") {
+        playClick();
+        if (target === "tetris") {
+          stopBgMusic();
+        } else if (target !== "music" || isCandleLit) {
+          startBgMusic();
+        }
+      }
+
+      // Stop loops when leaving their screens
+      if (currentScreen === "tetris" && target !== "tetris") {
+        stopTetrisLoop();
+      }
+      if (currentScreen === "music" && target !== "music") {
+        stopBirthdaySong();
+      }
+
+      Object.values(screenIds).forEach((id) => {
+        document.getElementById(id).classList.remove("active");
+      });
+      document.getElementById(screenIds[target]).classList.add("active");
+
+      const shell = document.getElementById("app-shell");
+      shell.classList.remove("bg-boot", "bg-console", "bg-purple");
+      if (target === "boot") shell.classList.add("bg-boot");
+      else if (target === "console") shell.classList.add("bg-console");
+      else shell.classList.add("bg-purple");
+
+      currentScreen = target;
+
+      if (target === "tetris") {
+        initTetris();
+      }
+      if (target === "message") {
+        startMessageTypewriter();
+      }
+    }
+
+    // ==================== SCREEN 3: TYPEWRITER MESSAGE ====================
+    let typewriterTimer = null;
+    function startMessageTypewriter() {
+      const container = document.querySelector("#screen-message .font-mono");
+      if (!container) return;
+
+      if (!container.dataset.originalHtml) {
+        container.dataset.originalHtml = container.innerHTML;
+      }
+
+      clearInterval(typewriterTimer);
+      const paragraphs = Array.from(container.querySelectorAll("p"));
+      if (!paragraphs.length) return;
+
+      const texts = paragraphs.map((p) => {
+        if (!p.dataset.fullText) p.dataset.fullText = p.textContent.trim();
+        p.textContent = "";
+        return p.dataset.fullText;
+      });
+
+      let pIdx = 0;
+      let cIdx = 0;
+
+      typewriterTimer = setInterval(() => {
+        if (pIdx >= paragraphs.length) {
+          clearInterval(typewriterTimer);
+          return;
+        }
+        const currentText = texts[pIdx];
+        if (cIdx < currentText.length) {
+          paragraphs[pIdx].textContent += currentText.charAt(cIdx);
+          cIdx++;
+          const scrollBox = container.parentElement;
+          if (scrollBox) scrollBox.scrollTop = scrollBox.scrollHeight;
+        } else {
+          pIdx++;
+          cIdx = 0;
+        }
+      }, 22);
+    }
+
+    // ==================== SCREEN 1: BOOT LOADER ====================
+    function startBootSequence() {
+      const fill = document.getElementById("boot-progress-fill");
+      const text = document.getElementById("boot-progress-text");
+      bootTimer = setInterval(() => {
+        bootPct += Math.floor(Math.random() * 14) + 8;
+        if (bootPct >= 100) {
+          bootPct = 100;
+          fill.style.width = "100%";
+          text.textContent = "100%";
+          clearInterval(bootTimer);
+          setTimeout(() => navigateTo("console"), 350);
+        } else {
+          fill.style.width = bootPct + "%";
+          text.textContent = bootPct + "%";
+        }
+      }, 170);
+    }
+
+    document.getElementById("boot-box").addEventListener("click", () => {
+      clearInterval(bootTimer);
+      navigateTo("console");
+    });
+
+    // ==================== WEB AUDIO API (KLIK, MELODI & SFX TETRIS) ====================
+    let audioCtx = null;
+    let isMuted = false;
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playTone(freq, duration, type = "square", volume = 0.035, delay = 0, endFreq = null) {
+      if (isMuted) return;
+      try {
+        ensureAudioCtx();
+        if (!audioCtx) return;
+        const start = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, start);
+        if (endFreq !== null) {
+          osc.frequency.exponentialRampToValueAtTime(endFreq, start + duration);
+        }
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(volume, start + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + duration + 0.01);
+      } catch (e) {}
+    }
+
+    function playClick() {
+      playTone(660, 0.045, "square", 0.03, 0, 320);
+    }
+
+    function playTetrisMove() {
+      playTone(420, 0.04, "square", 0.025, 0, 480);
+    }
+
+    function playTetrisRotate() {
+      playTone(540, 0.055, "square", 0.03, 0, 780);
+    }
+
+    function playTetrisLock() {
+      playTone(190, 0.08, "triangle", 0.05, 0, 95);
+    }
+
+    function playTetrisClear(cleared) {
+      const notes = cleared >= 4
+        ? [523.25, 659.25, 783.99, 1046.5]
+        : [440, 554.37, 659.25];
+      notes.forEach((n, i) => playTone(n, 0.09, "square", 0.035, i * 0.065));
+    }
+
+    function playTetrisGameOver() {
+      const notes = [392.0, 349.23, 329.63, 261.63];
+      notes.forEach((n, i) => playTone(n, 0.16, "sawtooth", 0.035, i * 0.13));
+    }
+
+    // ==================== SCREEN 4: PHOTOBOX GALLERY ====================
+    const polaroidItems = [
+      {
+        src: "foto1.jpeg",
+        date: "MEMORY #1",
+        caption: "Silly Car Selfie #1",
+        color: "from-amber-400 to-rose-400",
+        isVideo: false,
+      },
+      {
+        src: "foto2.jpeg",
+        date: "MEMORY #2",
+        caption: "Late Night Gaming #2",
+        color: "from-indigo-500 to-purple-500",
+        isVideo: false,
+      },
+      {
+        src: "foto3.jpeg",
+        date: "MEMORY #3",
+        caption: "Fountain Lights #3",
+        color: "from-sky-400 to-blue-600",
+        isVideo: false,
+      },
+      {
+        src: "foto4.jpeg",
+        date: "MEMORY #4",
+        caption: "Aloha Pasir Putih #4",
+        color: "from-emerald-400 to-teal-500",
+        isVideo: false,
+      },
+      {
+        src: "video1.mp4",
+        date: "SPECIAL VIDEO",
+        caption: "Special Video #5",
+        color: "from-gray-800 to-gray-900",
+        isVideo: true,
+      },
+    ];
+    let printingInProgress = false;
+
+    function startPrintingPhotos() {
+      if (printingInProgress) return;
+      printingInProgress = true;
+      playClick();
+
+      const idle = document.getElementById("photobox-idle");
+      const grid = document.getElementById("photobox-grid");
+      const status = document.getElementById("photobox-status");
+      const stage = document.getElementById("photobox-stage");
+
+      idle.classList.add("hidden");
+      grid.classList.remove("hidden");
+      grid.innerHTML = "";
+
+      polaroidItems.forEach((item, idx) => {
+        setTimeout(() => {
+          const pct = Math.round(((idx + 1) / polaroidItems.length) * 100);
+          status.textContent = `Printing photo ${idx + 1} of ${polaroidItems.length}... (${pct}%)`;
+
+          const card = document.createElement("div");
+          card.className = "polaroid-print w-full bg-white rounded-md p-2.5 shadow-lg";
+
+          if (item.isVideo) {
+            card.innerHTML = `
+              <div class="relative w-full h-44 rounded overflow-hidden bg-gradient-to-br ${item.color} flex items-center justify-center">
+                <video
+                  id="polaroid-video-${idx}"
+                  src="${item.src}"
+                  controls
+                  playsinline
+                  class="w-full h-full object-cover"
+                  onerror="this.classList.add('hidden'); document.getElementById('polaroid-fallback-${idx}').classList.remove('hidden');"
+                ></video>
+                <div id="polaroid-fallback-${idx}" class="hidden absolute inset-0 flex flex-col items-center justify-center text-white text-center px-3">
+                  <div class="w-11 h-11 rounded-full bg-[#dc2626] flex items-center justify-center shadow-lg mb-2">
+                    <span class="ml-0.5 text-base">▶</span>
+                  </div>
+                  <span class="font-pixel text-[8px]">${item.caption}</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between mt-2 px-1 gap-1">
+                <span class="font-mono text-[9px] font-bold text-[#1f2937] truncate">${item.caption}</span>
+                <span class="shrink-0 px-2 py-0.5 rounded bg-[#facc15] font-mono text-[8px] font-bold text-black">${item.date}</span>
+              </div>
+            `;
+          } else {
+            card.innerHTML = `
+              <div class="relative w-full h-44 rounded overflow-hidden bg-gradient-to-br ${item.color} flex items-center justify-center">
+                <img
+                  id="polaroid-img-${idx}"
+                  src="${item.src}"
+                  alt="${item.caption}"
+                  class="w-full h-full object-cover"
+                  onerror="this.classList.add('hidden'); document.getElementById('polaroid-fallback-${idx}').classList.remove('hidden');"
+                />
+                <div id="polaroid-fallback-${idx}" class="hidden absolute inset-0 flex flex-col items-center justify-center text-white text-center px-3">
+                  <svg class="w-9 h-9 mb-1 opacity-90" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                  </svg>
+                  <span class="font-pixel text-[8px] tracking-wider">${item.caption}</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between mt-2 px-1 gap-1">
+                <span class="font-mono text-[9px] font-bold text-[#1f2937] truncate">${item.caption}</span>
+                <span class="shrink-0 px-2 py-0.5 rounded bg-[#facc15] font-mono text-[8px] font-bold text-black">${item.date}</span>
+              </div>
+            `;
+          }
+
+          grid.appendChild(card);
+          stage.scrollTo({ top: stage.scrollHeight, behavior: "smooth" });
+          playClick();
+
+          if (idx === polaroidItems.length - 1) {
+            status.textContent = "All photos printed! ✨";
+            printingInProgress = false;
+          }
+        }, idx * 750);
+      });
+    }
+
+    // ==================== SCREEN 6: TETRIS GAME ====================
+    const COLS = 10;
+    const ROWS = 20;
+    const BLOCK = 20;
+    const tCanvas = document.getElementById("tetris-canvas");
+    const tCtx = tCanvas.getContext("2d");
+
+    const COLORS = [
+      null,
+      "#3b82f6", // blue
+      "#4ade80", // green
+      "#06b6d4", // cyan
+      "#f97316", // orange
+      "#facc15", // yellow
+      "#a855f7", // purple
+      "#ef4444", // red
+    ];
+
+    const SHAPES = [
+      [[1, 1, 1, 1]],
+      [[2, 2], [2, 2]],
+      [[0, 3, 0], [3, 3, 3]],
+      [[4, 4, 0], [0, 4, 4]],
+      [[0, 5, 5], [5, 5, 0]],
+      [[6, 0, 0], [6, 6, 6]],
+      [[0, 0, 7], [7, 7, 7]],
+    ];
+
+    let board = [];
+    let currentPiece = null;
+    let pieceX = 0;
+    let pieceY = 0;
+    let score = 0;
+    let lines = 0;
+    let level = 1;
+    let tetrisTimer = null;
+    let isGameOver = false;
+
+    function resetBoard() {
+      board = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+      score = 0;
+      lines = 0;
+      level = 1;
+      isGameOver = false;
+      updateTetrisStats();
+      spawnPiece();
+    }
+
+    function updateTetrisStats() {
+      document.getElementById("tetris-score").textContent = `Score: ${score}`;
+      document.getElementById("tetris-level").textContent = `Level: ${level}`;
+      document.getElementById("tetris-lines").textContent = `Lines: ${lines}`;
+    }
+
+    function spawnPiece() {
+      const shape = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+      currentPiece = shape.map((r) => [...r]);
+      pieceX = Math.floor(COLS / 2) - Math.ceil(currentPiece[0].length / 2);
+      pieceY = 0;
+      if (collides(currentPiece, pieceX, pieceY)) {
+        triggerTetrisGameOver();
+      }
+    }
+
+    function collides(piece, px, py) {
+      for (let y = 0; y < piece.length; y++) {
+        for (let x = 0; x < piece[y].length; x++) {
+          if (piece[y][x]) {
+            const nx = px + x;
+            const ny = py + y;
+            if (nx < 0 || nx >= COLS || ny >= ROWS) return true;
+            if (ny >= 0 && board[ny][nx]) return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function mergePiece() {
+      for (let y = 0; y < currentPiece.length; y++) {
+        for (let x = 0; x < currentPiece[y].length; x++) {
+          if (currentPiece[y][x] && pieceY + y >= 0) {
+            board[pieceY + y][pieceX + x] = currentPiece[y][x];
+          }
+        }
+      }
+      const cleared = clearLines();
+      if (cleared === 0) {
+        playTetrisLock();
+      }
+      spawnPiece();
+    }
+
+    function clearLines() {
+      let cleared = 0;
+      for (let y = ROWS - 1; y >= 0; y--) {
+        if (board[y].every((v) => v !== 0)) {
+          board.splice(y, 1);
+          board.unshift(Array(COLS).fill(0));
+          cleared++;
+          y++;
+        }
+      }
+      if (cleared > 0) {
+        lines += cleared;
+        score += cleared * 100 * level;
+        level = Math.floor(lines / 5) + 1;
+        updateTetrisStats();
+        playTetrisClear(cleared);
+      }
+      return cleared;
+    }
+
+    function drawTetris() {
+      tCtx.fillStyle = "#0d1117";
+      tCtx.fillRect(0, 0, tCanvas.width, tCanvas.height);
+
+      // Grid lines
+      tCtx.strokeStyle = "rgba(255,255,255,0.05)";
+      for (let x = 0; x <= COLS; x++) {
+        tCtx.beginPath();
+        tCtx.moveTo(x * BLOCK, 0);
+        tCtx.lineTo(x * BLOCK, tCanvas.height);
+        tCtx.stroke();
+      }
+      for (let y = 0; y <= ROWS; y++) {
+        tCtx.beginPath();
+        tCtx.moveTo(0, y * BLOCK);
+        tCtx.lineTo(tCanvas.width, y * BLOCK);
+        tCtx.stroke();
+      }
+
+      // Board blocks
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          if (board[y][x]) {
+            tCtx.fillStyle = COLORS[board[y][x]];
+            tCtx.fillRect(x * BLOCK + 1, y * BLOCK + 1, BLOCK - 2, BLOCK - 2);
+          }
+        }
+      }
+
+      // Active piece
+      if (currentPiece) {
+        for (let y = 0; y < currentPiece.length; y++) {
+          for (let x = 0; x < currentPiece[y].length; x++) {
+            if (currentPiece[y][x]) {
+              tCtx.fillStyle = COLORS[currentPiece[y][x]];
+              tCtx.fillRect((pieceX + x) * BLOCK + 1, (pieceY + y) * BLOCK + 1, BLOCK - 2, BLOCK - 2);
+            }
+          }
+        }
+      }
+    }
+
+    function tetrisDrop() {
+      if (isGameOver) return;
+      if (!collides(currentPiece, pieceX, pieceY + 1)) {
+        pieceY++;
+        playTone(250, 0.025, "square", 0.015, 0, 210);
+      } else {
+        mergePiece();
+      }
+      drawTetris();
+    }
+
+    function tetrisMove(dir) {
+      if (isGameOver || currentScreen !== "tetris") return;
+      if (!collides(currentPiece, pieceX + dir, pieceY)) {
+        pieceX += dir;
+        playTetrisMove();
+        drawTetris();
+      }
+    }
+
+    function tetrisRotate() {
+      if (isGameOver || currentScreen !== "tetris") return;
+      const rotated = currentPiece[0].map((_, i) => currentPiece.map((row) => row[i]).reverse());
+      if (!collides(rotated, pieceX, pieceY)) {
+        currentPiece = rotated;
+        playTetrisRotate();
+        drawTetris();
+      }
+    }
+
+    function triggerTetrisGameOver() {
+      isGameOver = true;
+      stopTetrisLoop();
+      playTetrisGameOver();
+      const modal = document.getElementById("tetris-modal");
+      const goText = document.getElementById("tetris-gameover-text");
+      const secret = document.getElementById("tetris-secret-msg");
+      if (goText) goText.classList.remove("hidden");
+      if (secret) secret.classList.add("hidden");
+      modal.classList.remove("hidden");
+      setTimeout(() => {
+        if (isGameOver && secret) {
+          secret.classList.remove("hidden");
+        }
+      }, 1000);
+    }
+
+    function closeTetrisModal() {
+      playClick();
+      document.getElementById("tetris-modal").classList.add("hidden");
+      resetBoard();
+      startTetrisLoop();
+      drawTetris();
+    }
+
+    function startTetrisLoop() {
+      stopTetrisLoop();
+      tetrisTimer = setInterval(tetrisDrop, 550);
+    }
+
+    function stopTetrisLoop() {
+      if (tetrisTimer) {
+        clearInterval(tetrisTimer);
+        tetrisTimer = null;
+      }
+    }
+
+    function initTetris() {
+      document.getElementById("tetris-modal").classList.add("hidden");
+      resetBoard();
+      drawTetris();
+      startTetrisLoop();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (currentScreen !== "tetris" || isGameOver) return;
+      if (e.key === "ArrowLeft") tetrisMove(-1);
+      else if (e.key === "ArrowRight") tetrisMove(1);
+      else if (e.key === "ArrowDown" || e.key === " ") {
+        e.preventDefault();
+        tetrisDrop();
+      } else if (e.key === "ArrowUp") tetrisRotate();
+    });
+
+    // ==================== INIT ====================
+    window.addEventListener("load", () => {
+      startBootSequence();
+    });
+  </script>
+</body>
+</html>
